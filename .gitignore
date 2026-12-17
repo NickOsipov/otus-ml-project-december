@@ -1,0 +1,17 @@
+venv
+.venv
+__pycache__
+*.pyc
+*.pyo
+.env
+*.sqlite3
+*.db
+.coverage
+*.ipynb_checkpoints
+.vscode
+.pytest_cache
+*.joblib
+logs/*
+!logs/.gitkeep
+data/*
+!data/.gitkeep
