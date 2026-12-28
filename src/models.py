@@ -9,6 +9,8 @@ Description:
         - save_model - сохранение модели в файл
 """
 
+import os
+
 import joblib
 import pandas as pd
 from sklearn.ensemble import GradientBoostingClassifier, RandomForestClassifier
@@ -70,6 +72,7 @@ def save_model(model: RandomForestClassifier, file_path: str) -> None:
     file_path : str
         Путь к файлу для сохранения модели
     """
+    os.makedirs(os.path.dirname(file_path), exist_ok=True)
     joblib.dump(model, file_path)
 
 
