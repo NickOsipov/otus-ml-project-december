@@ -9,8 +9,10 @@ Description:
 """
 
 import pandas as pd
+import sqlalchemy
 from sklearn.datasets import load_iris
 from sklearn.model_selection import train_test_split
+from sqlalchemy import text
 
 
 def load_data() -> pd.DataFrame:
@@ -29,7 +31,6 @@ def load_data() -> pd.DataFrame:
     df = pd.DataFrame(data.data, columns=data.feature_names)
     df["target"] = data.target
     df = df.rename(columns=lambda x: x.replace(" (cm)", "").replace(" ", "_"))
-    print(df.head())
     return df
 
 
@@ -86,3 +87,34 @@ def split_data(
         X, y, test_size=test_size, random_state=random_state
     )
     return X_train, X_test, y_train, y_test
+
+
+def upload_data(df: pd.DataFrame, db_engine: sqlalchemy.engine.Engine) -> None:
+    """
+    Загрузка данных в базу данных
+
+    Parameters
+    ----------
+    df : pandas.DataFrame
+        Датафрейм с признаками и предсказаниями
+    db_engine : sqlalchemy.engine.Engine
+        Движок базы данных
+
+    Returns
+    -------
+    None
+    """
+    with db_engine.begin() as connection:
+        connection.execute(
+            text(
+                "INSERT INTO predictions (sepal_length, sepal_width, petal_length, petal_width, prediction) "
+                "VALUES (:sepal_length, :sepal_width, :petal_length, :petal_width, :prediction)"
+            ),
+            {
+                "sepal_length": float(df["sepal_length"].iloc[0]),
+                "sepal_width": float(df["sepal_width"].iloc[0]),
+                "petal_length": float(df["petal_length"].iloc[0]),
+                "petal_width": float(df["petal_width"].iloc[0]),
+                "prediction": df["prediction"].iloc[0],
+            },
+        )

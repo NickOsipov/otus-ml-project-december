@@ -7,7 +7,9 @@ import pandas as pd
 from fastapi import FastAPI
 from loguru import logger
 
+from config.database import engine
 from config.variables import IRIS_CLASSES, MODEL_PATH
+from src.data import upload_data
 from src.models import load_model, predict_model
 
 app = FastAPI()
@@ -30,4 +32,6 @@ def predict(data: dict):
     """
     df = pd.DataFrame([data])
     prediction = predict_model(MODEL, df)
-    return {"prediction": IRIS_CLASSES[prediction.tolist()[0]]}
+    predicted_class = IRIS_CLASSES[prediction.tolist()[0]]
+    upload_data(df.assign(prediction=predicted_class), engine)
+    return {"prediction": predicted_class}

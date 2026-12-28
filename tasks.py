@@ -3,17 +3,21 @@ Module: tasks.py
 Description: Task definitions for the project (invoke based)
 """
 
-from invoke import task, Context
+from invoke import Context, task
 
-from config.variables import CONTAINER_NAME
-
-@task
-def build(ctx: Context):
-    """Build the Docker image for the project."""
-    ctx.run(f"docker build -t {CONTAINER_NAME} .", pty=True)
 
 @task
 def up(ctx: Context):
     """Start the Docker container for the project."""
-    ctx.run(f"docker compose down", pty=True)
-    ctx.run(f"docker compose up -d", pty=True)
+    ctx.run("docker compose down", pty=True)
+    ctx.run("docker compose up -d", pty=True)
+
+@task
+def build(ctx: Context):
+    """Build the Docker image for the project."""
+    ctx.run("docker compose build", pty=True)
+
+@task
+def health(ctx: Context):
+    """curl the health endpoint of the Docker container."""
+    ctx.run("curl http://localhost:8000/ && echo", pty=True)
