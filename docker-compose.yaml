@@ -1,0 +1,30 @@
+services:
+  train:
+    container_name: otus-ml-project-december-train
+    image: otus-ml-project-december
+    build: 
+      context: .
+      dockerfile: Dockerfile
+    volumes:
+      - ./models:/app/models
+    command: ["bash", "scripts/train.sh"]
+    env_file:
+      - .env
+  app:
+    container_name: otus-ml-project-december
+    image: otus-ml-project-december
+    build: 
+      context: .
+      dockerfile: Dockerfile
+    volumes:
+      - ./models:/app/models
+    command: ["bash", "scripts/entrypoint.sh"]
+    env_file:
+      - .env
+    environment:
+      - DOCKER_COMPOSE_ENV=test_value
+    ports:
+      - "8000:8000"
+    restart: always
+    depends_on:
+      - train
