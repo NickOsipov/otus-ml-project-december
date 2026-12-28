@@ -28,6 +28,8 @@ def load_data() -> pd.DataFrame:
     data = load_iris()
     df = pd.DataFrame(data.data, columns=data.feature_names)
     df["target"] = data.target
+    df = df.rename(columns=lambda x: x.replace(" (cm)", "").replace(" ", "_"))
+    print(df.head())
     return df
 
 
